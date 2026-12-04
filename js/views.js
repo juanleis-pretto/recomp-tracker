@@ -164,6 +164,7 @@ function foodCard(d){
       <input id="cmCal" class="num" inputmode="decimal" placeholder="Calories">
       <input id="cmPro" class="num" inputmode="decimal" placeholder="Protein g">
       <button class="btn primary fx" onclick="addCustom()">Add</button></div>
+    ${suppsRow(d)}
     <div style="margin-top:6px"><a href="#" class="muted" style="color:var(--accent)" onclick="addCustom(true);return false">+ Log meal without calories (record only)</a></div>
     ${saved.length?"":`<div class="muted" style="margin-top:10px">Eating the same prepped serving repeatedly? Save it once on the <a href="#" style="color:var(--accent)" onclick="go('meals');return false">Meals tab</a> and it fills the form with one tap.</div>`}
     ${list?`<div class="loggedlist">${list}</div>`:""}
@@ -175,6 +176,20 @@ function foodCard(d){
     <div style="margin-top:12px"><button class="btn ${DB.mealsDone[d]?'done':''}" style="width:100%" onclick="toggleMealsDone()">${DB.mealsDone[d]?"✓ All meals logged for the day":"Mark all meals logged"}</button></div>
     <div style="margin-top:8px"><button class="btn ${DB.failed[d]?'fail':''}" style="width:100%" onclick="toggleFailed()">${DB.failed[d]?"✕ Failed — ate out, over calories":"Mark day failed"}</button></div>
   </div>`;
+}
+// daily supplement ticks — not meals, so they sit outside the calorie/protein totals
+const SUPPS = [["vitamins","Vitamins"],["creatine","Creatine"]];
+function suppsRow(d){
+  const on = k => !!(DB.supps[d] && DB.supps[d][k]);
+  return `<div class="supps">${SUPPS.map(([k,label])=>
+    `<button type="button" class="supp${on(k)?" on":""}" onclick="toggleSupp('${k}')">
+      <span class="box">✓</span>${label}</button>`).join("")}</div>`;
+}
+export function toggleSupp(k){
+  const d = S.selDate, cur = DB.supps[d] || {};
+  if (cur[k]) delete cur[k]; else cur[k] = 1;
+  if (Object.keys(cur).length) DB.supps[d] = cur; else delete DB.supps[d];
+  Store.save(); render();
 }
 export function pickLabel(l){ S.mealLabel = l; }
 export function addCustom(lazy){
